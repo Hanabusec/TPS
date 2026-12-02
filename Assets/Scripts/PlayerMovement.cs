@@ -10,7 +10,7 @@ public class PlayerMovement : MonoBehaviour
     private Animator animator;
 
     [Header("Input Parameter")]
-    public Vector2 moveInput;
+    public Vector2 moveInput {get; private set;}
     public Vector2 aimInput;
 
     [Header("Movement Parameters")]
@@ -93,7 +93,7 @@ public class PlayerMovement : MonoBehaviour
 
         //if(Physics.Raycast(ray, out var hitInfo, Mathf.Infinity, aimLayerMask))
         //{
-        Vector3 lookDirection = player.playerAim.GetMousePosition() - transform.position;
+        Vector3 lookDirection = player.playerAim.GetMouseHitInfo().point - transform.position;
         lookDirection.y = 0f;
         lookDirection.Normalize();
 

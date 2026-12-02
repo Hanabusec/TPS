@@ -9,19 +9,22 @@ public class PlayerAim : MonoBehaviour
     private PlayerControls playerControls;
 
     private Vector2 aimInput;
+    private RaycastHit lastKnownMousePosition;
 
     [Header("Camera Parameters")]
-    [Range(.5f, 1f)]
+    [Range(.5f, 1.5f)]
     [SerializeField] private float minCameraDistance = 1f;
     [Range(1, 5f)]
     [SerializeField] private float maxCameraDistance = 3f;
     [Range(3f, 6f)]
     [SerializeField] private float cameraSensitivity = 4f;
+    [SerializeField] Transform cameraTarget;
 
     [Header("Aim Parameters")]
     public Vector3 lookDirection;
     [SerializeField] LayerMask aimLayerMask;
     [SerializeField] Transform aimTarget;
+    [SerializeField] private bool isAimingFreely;
 
     void Start()
     {
@@ -35,17 +38,63 @@ public class PlayerAim : MonoBehaviour
         //aimTarget.position = GetMousePosition();
         //aimTarget.position = new Vector3(aimTarget.position.x, transform.position.y + .6f, aimTarget.position.z);
 
-        aimTarget.position = Vector3.Lerp(aimTarget.position, CameraAimPosition(), cameraSensitivity * Time.deltaTime);
+        //aimTarget.position = GetMouseHitInfo().point;
+
+        if (Input.GetKeyDown(KeyCode.L))
+        {
+            isAimingFreely = !isAimingFreely;
+        }
+
+        UpdateAimPosition();
+        UpdateCameraPosition();
+    }
+
+    private void UpdateCameraPosition()
+    {
+        cameraTarget.position = Vector3.Lerp(cameraTarget.position, CameraAimPosition(), cameraSensitivity * Time.deltaTime);
+    }
+
+    private void UpdateAimPosition()
+    {
+        aimTarget.position = GetMouseHitInfo().point;
+        
+        if (!isAimingFreely)
+        {
+            aimTarget.position = new Vector3(aimTarget.position.x, transform.position.y + .6f, aimTarget.position.z);
+        }
+    }
+
+    public bool CanAimFreely()
+    {
+        if(isAimingFreely)
+        {
+            return true;
+        }
+        return false;
     }
 
     private Vector3 CameraAimPosition()
     {
-        Vector3 cameraAimPosition = GetMousePosition();
+        float actualMaxCameraDistance;
+
+        bool movingNegative = player.playerMovement.moveInput.y < -.5f;
+
+        if(movingNegative)
+        {
+            actualMaxCameraDistance = minCameraDistance;
+        }
+        else
+        {
+            actualMaxCameraDistance = maxCameraDistance;
+        }
+        
+        
+        Vector3 cameraAimPosition = GetMouseHitInfo().point;
         Vector3 cameraAimDirection = (cameraAimPosition - transform.position).normalized;
 
         float distanceToCameraPosition = Vector3.Distance(transform.position, cameraAimPosition);
 
-        float clampedDistance = Mathf.Clamp(distanceToCameraPosition, minCameraDistance, maxCameraDistance);
+        float clampedDistance = Mathf.Clamp(distanceToCameraPosition, minCameraDistance, actualMaxCameraDistance);
 
         // if (distanceToCameraPosition > maxCameraDistance)
         // {
@@ -62,16 +111,17 @@ public class PlayerAim : MonoBehaviour
         return cameraAimPosition;
     }
 
-    public Vector3 GetMousePosition()
+    public RaycastHit GetMouseHitInfo()
     {
         Ray ray = Camera.main.ScreenPointToRay(aimInput);
 
         if (Physics.Raycast(ray, out var hitInfo, Mathf.Infinity, aimLayerMask))
         {
-            return hitInfo.point;
+            lastKnownMousePosition = hitInfo;
+            return hitInfo;
         }
 
-        return Vector3.zero;
+        return lastKnownMousePosition;
     }
 
     private void AssignInputEvents()

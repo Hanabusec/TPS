@@ -6,6 +6,16 @@ public class WeaponController : MonoBehaviour
     private Player player;
     private Animator anim;
 
+    [Header("Bullet Parameters")]
+    [SerializeField] private GameObject bulletPrefab;
+    [SerializeField] private float bulletSpeed;
+    [SerializeField] private Transform bulletSpawnPoint; 
+
+
+    [SerializeField] private Transform weaponHolder;
+    [SerializeField] private Transform aim;
+    
+
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()
     {
@@ -22,8 +32,39 @@ public class WeaponController : MonoBehaviour
 
     private void Shoot()
      {
-       Debug.Log("SHOOT"); 
+       
+       GameObject newBullet = Instantiate(bulletPrefab,bulletSpawnPoint.position,
+       Quaternion.LookRotation(bulletSpawnPoint.forward));
+
+       newBullet.GetComponent<Rigidbody>().linearVelocity = BulletDirection() * bulletSpeed;
+       
+       Destroy(newBullet, 5);  
+       //Debug.Log("SHOOT"); 
        anim.SetTrigger("Fire");
        //GetComponentInChildren<Animator>().SetTrigger("Fire");
      }
+
+     private Vector3 BulletDirection()
+    {
+       Vector3 direction = (aim.position - bulletSpawnPoint.position).normalized;
+
+       if(player.playerAim.CanAimFreely() == false)
+        {
+            direction.y = 0;
+        }
+
+
+        weaponHolder.LookAt(aim);
+        bulletSpawnPoint.LookAt(aim);
+
+       return direction;
+    }
+
+    private void OnDrawGizmos()
+    {
+        Gizmos.DrawLine(weaponHolder.position, weaponHolder.position + weaponHolder.forward *30);
+        Gizmos.color = Color.yellow;
+
+        Gizmos.DrawLine(bulletSpawnPoint.position, bulletSpawnPoint.position + bulletSpawnPoint.forward * 30);
+    }
 }
