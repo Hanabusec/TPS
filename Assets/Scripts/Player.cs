@@ -7,12 +7,15 @@ public class Player : MonoBehaviour
 
     public PlayerAim playerAim { get; private set; } //read Only
     public PlayerMovement playerMovement { get; private set; } //read only
+    public WeaponController weapon {get; private set;}
     void Awake()
 
     {
         playerControls = new PlayerControls();
+        
         playerAim = GetComponent<PlayerAim>();
         playerMovement = GetComponent<PlayerMovement>();
+        weapon = GetComponent<WeaponController>();
     }
 
 

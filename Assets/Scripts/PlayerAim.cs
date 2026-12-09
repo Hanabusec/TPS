@@ -1,4 +1,6 @@
 using System;
+using System.Runtime.Serialization;
+using Unity.VisualScripting;
 using UnityEngine;
 
 public class PlayerAim : MonoBehaviour
@@ -25,6 +27,11 @@ public class PlayerAim : MonoBehaviour
     [SerializeField] LayerMask aimLayerMask;
     [SerializeField] Transform aimTarget;
     [SerializeField] private bool isAimingFreely;
+    [SerializeField] private bool isLockingToTarget;
+
+    [Header("Aim Assist")]
+    [SerializeField] private LineRenderer aimLaser;
+    //[SerializeField] private float laserTipLength = .5f;
 
     void Start()
     {
@@ -45,8 +52,49 @@ public class PlayerAim : MonoBehaviour
             isAimingFreely = !isAimingFreely;
         }
 
+        if(Input.GetKeyDown(KeyCode.K))
+        {
+            isLockingToTarget = !isLockingToTarget;
+        }
+
         UpdateAimPosition();
         UpdateCameraPosition();
+        UpdateAimLaser();
+    }
+
+    public Transform Target()
+    {
+        Transform target = null;
+
+        if(GetMouseHitInfo().transform.GetComponent<Target>() != null)
+        {
+            target = GetMouseHitInfo().transform;
+        }
+
+        return target;
+    }
+
+    private void UpdateAimLaser()
+    {
+        
+        float laserTipLength = .5f;
+        Transform gunPoint = player.weapon.GunPoint();
+
+        aimLaser.SetPosition(0, gunPoint.position);
+
+        Vector3 laserDirection = player.weapon.BulletDirection();
+        float gunLaserDistance = 3f;
+
+        Vector3 endPoint = gunPoint.position + laserDirection * gunLaserDistance;
+
+        if(Physics.Raycast(gunPoint.position,laserDirection, out RaycastHit hit, gunLaserDistance))
+        {
+            endPoint = hit.point;
+            laserTipLength = 0;
+        }
+
+        aimLaser.SetPosition(1, endPoint);
+        aimLaser.SetPosition(2, endPoint + laserDirection * laserTipLength);
     }
 
     private void UpdateCameraPosition()
@@ -56,6 +104,14 @@ public class PlayerAim : MonoBehaviour
 
     private void UpdateAimPosition()
     {
+        Transform target = Target();
+
+        if(target != null && isLockingToTarget)
+        {
+            aimTarget.position = target.position;
+            return;
+        }
+        
         aimTarget.position = GetMouseHitInfo().point;
         
         if (!isAimingFreely)

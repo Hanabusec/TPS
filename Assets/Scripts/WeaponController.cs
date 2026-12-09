@@ -11,6 +11,8 @@ public class WeaponController : MonoBehaviour
     [SerializeField] private float bulletSpeed;
     [SerializeField] private Transform bulletSpawnPoint; 
 
+    [SerializeField] private Transform gunPoint;
+
 
     [SerializeField] private Transform weaponHolder;
     [SerializeField] private Transform aim;
@@ -30,6 +32,11 @@ public class WeaponController : MonoBehaviour
         
     }
 
+    public Transform GunPoint()
+    {
+        return gunPoint;
+    }
+
     private void Shoot()
      {
        
@@ -44,11 +51,11 @@ public class WeaponController : MonoBehaviour
        //GetComponentInChildren<Animator>().SetTrigger("Fire");
      }
 
-     private Vector3 BulletDirection()
+     public Vector3 BulletDirection()
     {
        Vector3 direction = (aim.position - bulletSpawnPoint.position).normalized;
 
-       if(player.playerAim.CanAimFreely() == false)
+       if(player.playerAim.CanAimFreely() == false && player.playerAim.Target() == null)
         {
             direction.y = 0;
         }
